@@ -1,66 +1,65 @@
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { AuthContext } from "../auth.context";
-import { login, register, logout, getMe } from "../services/auth.api";
-
-
+import { login, register, logout } from "../services/auth.api";
 
 export const useAuth = () => {
-
-    const context = useContext(AuthContext)
-    const { user, setUser, loading, setLoading } = context
-
+    const context = useContext(AuthContext);
+    const { user, setUser, loading, setLoading, error, setError } = context;
 
     const handleLogin = async ({ email, password }) => {
-        setLoading(true)
+        setLoading(true);
+        setError("");
         try {
-            const data = await login({ email, password })
-            setUser(data.user)
+            const data = await login({ email, password });
+            if (data?.user) {
+                setUser(data.user);
+                return { success: true };
+            }
+            const msg = "Invalid email or password.";
+            setError(msg);
+            return { success: false, error: msg };
         } catch (err) {
-
+            const msg = err.message || "Invalid email or password.";
+            setError(msg);
+            return { success: false, error: msg };
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     const handleRegister = async ({ username, email, password }) => {
-        setLoading(true)
+        setLoading(true);
+        setError("");
         try {
-            const data = await register({ username, email, password })
-            setUser(data.user)
+            const data = await register({ username, email, password });
+            if (data?.user) {
+                setUser(data.user);
+                return { success: true };
+            }
+            const msg = "Registration failed.";
+            setError(msg);
+            return { success: false, error: msg };
         } catch (err) {
-
+            const msg = err.message || "Registration failed.";
+            setError(msg);
+            return { success: false, error: msg };
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     const handleLogout = async () => {
-        setLoading(true)
+        setLoading(true);
+        setError("");
         try {
-            const data = await logout()
-            setUser(null)
+            await logout();
+            setUser(null);
         } catch (err) {
-
+            setError(err.message || "Logout failed.");
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
-    useEffect(() => {
-
-        const getAndSetUser = async () => {
-            try {
-
-                const data = await getMe()
-                setUser(data.user)
-            } catch (err) { } finally {
-                setLoading(false)
-            }
-        }
-
-        getAndSetUser()
-
-    }, [])
-
-    return { user, loading, handleRegister, handleLogin, handleLogout }
-}
+    return { user, loading, error, setError, handleRegister, handleLogin, handleLogout };
+};

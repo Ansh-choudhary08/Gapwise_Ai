@@ -25,7 +25,9 @@ export const useInterview = () => {
         report,
         setReport,
         reports,
-        setReports
+        setReports,
+        error,
+        setError
     } = context
 
 
@@ -36,6 +38,7 @@ export const useInterview = () => {
     }) => {
 
         setLoading(true)
+        setError("")
 
         try {
 
@@ -45,7 +48,8 @@ export const useInterview = () => {
                 resumeFile
             })
 
-            if (!response) {
+            if (!response?.interviewReport) {
+                setError("Failed to generate interview report.")
                 return null
             }
 
@@ -53,9 +57,9 @@ export const useInterview = () => {
 
             return response.interviewReport
 
-        } catch (error) {
+        } catch (err) {
 
-            console.log(error)
+            setError(err.message || "Failed to generate interview report.")
             return null
 
         } finally {
@@ -188,6 +192,8 @@ export const useInterview = () => {
 
     return {
         loading,
+        error,
+        setError,
         report,
         reports,
         generateReport,

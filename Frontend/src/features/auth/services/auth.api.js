@@ -1,9 +1,4 @@
-import axios from "axios";
-
-const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
-    withCredentials: true,
-});
+import api, { getApiErrorMessage } from "../../../lib/api";
 
 export async function register({ username, email, password }) {
     try {
@@ -15,8 +10,7 @@ export async function register({ username, email, password }) {
 
         return response.data;
     } catch (err) {
-        console.log(err);
-        return null;
+        throw new Error(getApiErrorMessage(err, "Registration failed."));
     }
 }
 
@@ -29,8 +23,7 @@ export async function login({ email, password }) {
 
         return response.data;
     } catch (err) {
-        console.log(err);
-        return null;
+        throw new Error(getApiErrorMessage(err, "Invalid email or password."));
     }
 }
 
@@ -40,8 +33,7 @@ export async function logout() {
 
         return response.data;
     } catch (err) {
-        console.log(err);
-        return null;
+        throw new Error(getApiErrorMessage(err, "Logout failed."));
     }
 }
 
@@ -50,8 +42,7 @@ export async function getMe() {
         const response = await api.get("/api/auth/get-me");
 
         return response.data;
-    } catch (err) {
-        console.log(err);
+    } catch {
         return null;
     }
 }
