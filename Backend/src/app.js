@@ -7,23 +7,28 @@ const app = express()
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean)
 
-if (process.env.FRONTEND_URL && !allowedOrigins.includes(process.env.FRONTEND_URL.trim())) {
-  allowedOrigins.push(process.env.FRONTEND_URL.trim())
+if (process.env.FRONTEND_URL) {
+  const normalizedFrontendUrl = process.env.FRONTEND_URL.trim().replace(/\/+$/, "")
+  if (normalizedFrontendUrl && !allowedOrigins.includes(normalizedFrontendUrl)) {
+    allowedOrigins.push(normalizedFrontendUrl)
+  }
 }
 
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : origin
+    if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true)
     }
     return callback(new Error("Not allowed by CORS"))
   },
-  credentials: true
+  credentials: true,
+  optionsSuccessStatus: 200
 }))
 
 /* require all the routes here */
